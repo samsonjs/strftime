@@ -554,8 +554,12 @@
                         // '000'
                         // case 'j':
                         case 106:
-                            var y = new Date(date.getFullYear(), 0, 1);
-                            var day = Math.ceil((date.getTime() - y.getTime()) / (1000 * 60 * 60 * 24));
+                            // Count civil dates, even at midnight and across DST.
+                            var year = date.getFullYear();
+                            var utc = new Date(0);
+                            var start = utc.setUTCFullYear(year, 0, 1);
+                            var current = utc.setUTCFullYear(year, date.getMonth(), date.getDate());
+                            var day = 1 + (current - start) / 86400000;
                             resultString += padTill3(day);
                             break;
 

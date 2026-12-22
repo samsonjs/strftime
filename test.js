@@ -33,6 +33,16 @@ assert.fn(strftime.timezone);
 assert.fn(strftime.utc);
 ok('Exports');
 
+// %j counts calendar days starting at 001, including at midnight.
+assert.equal(strftime('%j', new Date(2024, 0, 1)), '001');
+assert.equal(strftime('%j', new Date(2024, 1, 29)), '060');
+assert.equal(strftimeUTC('%j', new Date(Date.UTC(2024, 11, 31))), '366');
+
+// The host's spring clock change must not repeat a UTC day number.
+assert.equal(strftimeUTC('%j', new Date(Date.UTC(2024, 2, 10, 0, 15))), '070');
+assert.equal(strftimeUTC('%j', new Date(Date.UTC(2024, 2, 11, 0, 15))), '071');
+ok('Day of year');
+
 /// time zones
 if (process.env.TZ == 'America/Vancouver') {
     testTimezone('America/Vancouver');
