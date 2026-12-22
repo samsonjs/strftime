@@ -33,12 +33,25 @@ assert.fn(strftime.timezone);
 assert.fn(strftime.utc);
 ok('Exports');
 
+// %j counts calendar days starting at 001, including at midnight.
+assert.equal(strftime('%j', new Date(2024, 0, 1)), '001');
+assert.equal(strftime('%j', new Date(2024, 1, 29)), '060');
+assert.equal(strftimeUTC('%j', new Date(Date.UTC(2024, 11, 31))), '366');
+
+// The host's spring clock change must not repeat a UTC day number.
+assert.equal(strftimeUTC('%j', new Date(Date.UTC(2024, 2, 10, 0, 15))), '070');
+assert.equal(strftimeUTC('%j', new Date(Date.UTC(2024, 2, 11, 0, 15))), '071');
+ok('Day of year');
+
 /// time zones
 if (process.env.TZ == 'America/Vancouver') {
     testTimezone('America/Vancouver');
     assert.format('%C', '01', '01', new Date(100, 0, 1));
     assert.format('%X', '11:51:45 AM', '06:51:45 PM');
-    assert.format('%c', 'Tue 07 Jun 2011 11:51:45 AM Pacific Daylight Saving Time', 'Tue 07 Jun 2011 06:51:45 PM GMT');
+    // Some runtimes include "Saving" in the Pacific daylight name.
+    var pacific = Time.toString().match(/\((Pacific Daylight (?:Saving )?Time)\)$/);
+    assert.ok(pacific, 'Unexpected Vancouver time zone in ' + Time);
+    assert.format('%c', 'Tue 07 Jun 2011 11:51:45 AM ' + pacific[1], 'Tue 07 Jun 2011 06:51:45 PM GMT');
     assert.format('%j', '097', '098', new Date(1365390736236));
     assert.format('%x', '06/07/11');
     assert.format('%U', '12', null, new Date('2017-03-25 00:00:00 +0000'));
